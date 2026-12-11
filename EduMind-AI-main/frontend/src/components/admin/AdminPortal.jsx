@@ -1,0 +1,89 @@
+import React, { useState } from 'react';
+import { ArrowLeft, BookOpen, ExternalLink, Flag, LayoutDashboard, Library, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { examTracks } from '../../data/examTracks';
+import AdminExamDashboard from './AdminExamDashboard';
+import AdminQuestionManager from './AdminQuestionManager';
+import AdminQuestionReports from './AdminQuestionReports';
+import AdminMockTestManager from './AdminMockTestManager';
+import AdminStudentManager from './AdminStudentManager';
+import AdminLibraryManager from './AdminLibraryManager';
+
+const sections = [
+  { id: 'questions', label: 'Question Bank', icon: BookOpen },
+  { id: 'reports', label: 'Reported Questions', icon: Flag },
+  { id: 'students', label: 'Students', icon: Users },
+  { id: 'library', label: 'Library', icon: Library },
+  { id: 'mocktests', label: 'Mock Tests', icon: Sparkles },
+  { id: 'dashboard', label: 'SSC Dashboard', icon: LayoutDashboard }
+];
+
+export default function AdminPortal({ currentUser, onReturnToPrep, onPreviewLibrary, onPreviewDashboard, onLaunchExam }) {
+  const [examId, setExamId] = useState('gate_cs');
+  const [activeSection, setActiveSection] = useState('questions');
+  const navLink = 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-sand-300 bg-white px-2.5 text-xs font-semibold text-teal-800 hover:bg-cream-50';
+
+  return (
+    <div className="flex h-dvh flex-col overflow-hidden bg-[#f7f5ef] text-slate-100">
+      <header className="shrink-0 border-b border-sand-300 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-800 text-white">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-lg font-bold tracking-tight text-teal-900">Exam Prep Admin</h1>
+              <p className="truncate text-xs text-slate-300">{currentUser.name}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={onReturnToPrep} className={navLink}>
+              <ArrowLeft className="h-4 w-4" /> Exam Prep
+            </button>
+            <button type="button" onClick={() => onPreviewLibrary(examId)} className={navLink}>
+              <ExternalLink className="h-4 w-4" /> Preview student library
+            </button>
+          </div>
+        </div>
+        <nav aria-label="Admin sections" className="mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-3 pb-3 sm:flex-wrap sm:px-6">
+          {sections.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={activeSection === id}
+              onClick={() => setActiveSection(id)}
+              className={'inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold ' +
+                (activeSection === id ? 'bg-teal-800 text-white' : 'bg-cream-50 text-teal-800 hover:bg-cream-200')}
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+            </button>
+          ))}
+        </nav>
+      </header>
+      <main className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-7xl">
+          {['library', 'mocktests'].includes(activeSection) && (
+            <label className="flex flex-wrap items-center gap-2 px-3 pt-3 text-xs font-semibold sm:px-5">
+              Manage exam
+              <select value={examId} onChange={event => setExamId(event.target.value)} className="min-h-9 rounded-lg border border-sand-300 bg-white px-2.5 text-sm">
+                {examTracks.map(exam => <option key={exam.id} value={exam.id}>{exam.name}</option>)}
+              </select>
+            </label>
+          )}
+          {activeSection === 'questions' ? (
+            <AdminQuestionManager key={examId} examId={examId} onExamChange={setExamId} />
+          ) : activeSection === 'reports' ? (
+            <AdminQuestionReports />
+          ) : activeSection === 'students' ? (
+            <AdminStudentManager />
+          ) : activeSection === 'library' ? (
+            <AdminLibraryManager key={examId} examId={examId} />
+          ) : activeSection === 'dashboard' ? (
+            <AdminExamDashboard onPreview={() => onPreviewDashboard('ssc_chsl')} />
+          ) : (
+            <AdminMockTestManager key={examId} examId={examId} onLaunchExam={onLaunchExam} />
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
